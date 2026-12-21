@@ -135,6 +135,8 @@ export interface AppConfigInterface {
   accessTokenPrefix: string;
   addDatasetEnabled: boolean;
   archiveWorkflowEnabled: boolean;
+  datasetDepositionEnabled?: boolean;
+  datasetDepositionEndpoint?: string;
   datasetJsonScientificMetadata: boolean;
   datasetPageSizeOptions?: number[];
   paginationPosition?: "top" | "bottom" | "both";
@@ -313,6 +315,16 @@ function applyDefaultDatasetViewModes(config: AppConfigInterface): void {
     ...config.datasetViews,
     modes: DEFAULT_DATASET_VIEW_MODES,
   };
+}
+
+export function isDatasetDepositionAvailable(
+  config: AppConfigInterface,
+): boolean {
+  return (
+    config.datasetDepositionEnabled === true &&
+    typeof config.datasetDepositionEndpoint === "string" &&
+    config.datasetDepositionEndpoint.trim().length > 0
+  );
 }
 
 @Injectable({
@@ -500,6 +512,15 @@ export class AppConfigService {
     applyDefaultBatchActions(config);
     applyDefaultDatasetViewModes(config);
     validateAllActionConfigsIn(config);
+
+    if (
+      config.datasetDepositionEnabled === true &&
+      !isDatasetDepositionAvailable(config)
+    ) {
+      console.error(
+        "Deposition tab is hidden: datasetDepositionEnabled is true, but datasetDepositionEndpoint must be a non-blank string.",
+      );
+    }
 
     this.appConfig = config;
   }

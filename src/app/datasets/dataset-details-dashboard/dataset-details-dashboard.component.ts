@@ -38,6 +38,7 @@ import {
   AppConfigService,
   DATASET_INCLUDE_FIELDS,
   DatasetIncludeField,
+  isDatasetDepositionAvailable,
 } from "app-config.service";
 
 import { CurrentDataset } from "state-management/state/datasets.store";
@@ -62,6 +63,7 @@ enum TAB {
   datafiles = "Datafiles",
   relatedDatasets = "Related Datasets",
   relationships = "Relationships",
+  deposition = "Deposition",
   reduce = "Reduce",
   logbook = "Logbook",
   attachments = "Attachments",
@@ -75,6 +77,7 @@ enum TAB_ID {
   datafiles = "datafiles",
   relatedDatasets = "relatedDatasets",
   relationships = "relationships",
+  deposition = "deposition",
   reduce = "reduce",
   logbook = "logbook",
   attachments = "attachments",
@@ -112,6 +115,15 @@ const TAB_DEFINITIONS: {
     label: TAB.relationships,
     icon: "device_hub",
     isEnabled: (c) => c.config.datasetRelationshipsEnabled,
+  },
+  {
+    location: `./${TAB_ID.deposition}`,
+    label: TAB.deposition,
+    icon: "cloud_upload",
+    isEnabled: (c) =>
+      isDatasetDepositionAvailable(c.config) &&
+      c.isLoggedIn &&
+      c.isInOwnerGroup,
   },
   {
     location: "./reduce",

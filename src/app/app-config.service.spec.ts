@@ -271,6 +271,44 @@ describe("AppConfigService", () => {
       expect(service["appConfig"]).toEqual(appConfig);
     });
 
+    for (const endpoint of [undefined, "", "   "]) {
+      it(`should log an error when deposition is enabled with endpoint ${JSON.stringify(endpoint)}`, async () => {
+        const consoleError = spyOn(console, "error");
+        spyOn(service["http"], "get").and.returnValue(
+          of({
+            ...appConfig,
+            datasetDepositionEnabled: true,
+            datasetDepositionEndpoint: endpoint,
+          }),
+        );
+
+        await service.loadAppConfig();
+
+        expect(consoleError).toHaveBeenCalledOnceWith(
+          "Deposition tab is hidden: datasetDepositionEnabled is true, but datasetDepositionEndpoint must be a non-blank string.",
+        );
+      });
+    }
+
+    for (const config of [
+      { datasetDepositionEnabled: false },
+      {
+        datasetDepositionEnabled: true,
+        datasetDepositionEndpoint: "/depositions",
+      },
+    ]) {
+      it(`should not log a deposition config error for ${JSON.stringify(config)}`, async () => {
+        const consoleError = spyOn(console, "error");
+        spyOn(service["http"], "get").and.returnValue(
+          of({ ...appConfig, ...config }),
+        );
+
+        await service.loadAppConfig();
+
+        expect(consoleError).not.toHaveBeenCalled();
+      });
+    }
+
     it("should default paginationPosition to both when missing", async () => {
       const configWithoutPaginationPosition = {
         ...appConfig,

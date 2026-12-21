@@ -7,7 +7,7 @@ import {
 
 import { DatasetDetailsDashboardComponent } from "./dataset-details-dashboard.component";
 import { MockActivatedRoute, MockUserApi } from "shared/MockStubs";
-import { Store, StoreModule } from "@ngrx/store";
+import { Store } from "@ngrx/store";
 import { NO_ERRORS_SCHEMA } from "@angular/core";
 import { SharedScicatFrontendModule } from "shared/shared.module";
 import { Router, ActivatedRoute } from "@angular/router";
@@ -15,7 +15,7 @@ import { MatSlideToggleModule } from "@angular/material/slide-toggle";
 import { MatTabsModule } from "@angular/material/tabs";
 import { MatIconModule } from "@angular/material/icon";
 import { MatButtonModule } from "@angular/material/button";
-import { MockStore } from "@ngrx/store/testing";
+import { MockStore, provideMockStore } from "@ngrx/store/testing";
 import {
   AppConfigService,
   DATASET_INCLUDE_FIELDS,
@@ -28,6 +28,15 @@ import {
   fetchDatasetAction,
   fetchOrigDatablocksAction,
 } from "state-management/actions/datasets.actions";
+import {
+  selectCurrentDataset,
+  selectIsCurrentDatasetInBatch,
+} from "state-management/selectors/datasets.selectors";
+import {
+  selectIsLoading,
+  selectIsLoggedIn,
+  selectUserAccessGroups,
+} from "state-management/selectors/user.selectors";
 
 describe("DetailsDashboardComponent", () => {
   let component: DatasetDetailsDashboardComponent;
@@ -54,9 +63,18 @@ describe("DetailsDashboardComponent", () => {
         MatTabsModule,
         BrowserAnimationsModule,
         SharedScicatFrontendModule,
-        StoreModule.forRoot({}),
       ],
-      providers: [],
+      providers: [
+        provideMockStore({
+          selectors: [
+            { selector: selectCurrentDataset, value: undefined },
+            { selector: selectIsCurrentDatasetInBatch, value: false },
+            { selector: selectIsLoading, value: false },
+            { selector: selectIsLoggedIn, value: false },
+            { selector: selectUserAccessGroups, value: [] },
+          ],
+        }),
+      ],
     });
     TestBed.overrideComponent(DatasetDetailsDashboardComponent, {
       set: {
@@ -90,6 +108,31 @@ describe("DetailsDashboardComponent", () => {
 
   it("should create", () => {
     expect(component).toBeTruthy();
+  });
+
+  it("shows the Deposition tab only with an endpoint and eligible access", () => {
+    const hasDepositionTab = () =>
+      component.navLinks.some((link) => link.location === "./deposition");
+
+    component.appConfig.datasetDepositionEnabled = true;
+    component.appConfig.datasetDepositionEndpoint = " ";
+    store.overrideSelector(selectCurrentDataset, {
+      pid: "dataset-id",
+      ownerGroup: "owners",
+    });
+    store.overrideSelector(selectIsLoggedIn, true);
+    store.overrideSelector(selectUserAccessGroups, ["owners"]);
+    store.refreshState();
+    expect(hasDepositionTab()).toBeFalse();
+
+    component.appConfig.datasetDepositionEndpoint = "/depositions";
+    store.overrideSelector(selectUserAccessGroups, ["owners"]);
+    store.refreshState();
+    expect(hasDepositionTab()).toBeTrue();
+
+    store.overrideSelector(selectUserAccessGroups, []);
+    store.refreshState();
+    expect(hasDepositionTab()).toBeFalse();
   });
 
   it("should include attachments for Details by default", () => {

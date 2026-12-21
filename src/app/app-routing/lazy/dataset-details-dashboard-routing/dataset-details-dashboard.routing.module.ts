@@ -13,6 +13,7 @@ import { RelatedDatasetsComponent } from "datasets/related-datasets/related-data
 import { LogbooksDashboardComponent } from "logbooks/logbooks-dashboard/logbooks-dashboard.component";
 import { DatasetDetailWrapperComponent } from "datasets/dataset-detail/dataset-detail-wrapper.component";
 import { RelationshipsComponent } from "datasets/relationships/relationships.component";
+import { DepositionComponent } from "datasets/deposition/deposition.component";
 
 const routes: Routes = [
   {
@@ -34,6 +35,12 @@ const routes: Routes = [
   {
     path: "relationships",
     component: RelationshipsComponent,
+  },
+  {
+    path: "deposition",
+    component: DepositionComponent,
+    canActivate: [ServiceGuard],
+    data: { service: "deposition" },
   },
   // For reduce && logbook this is a work around because guard priority somehow doesn't work and this work around make guards excuted sequencial
   // Expected behavior should be that ServiceGuard return false should have higher priority than AuthGuard therefore it shoulds navigate to /404 instead of /login

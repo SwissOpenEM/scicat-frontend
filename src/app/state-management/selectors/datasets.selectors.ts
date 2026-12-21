@@ -1,6 +1,10 @@
 import { DatasetState } from "state-management/state/datasets.store";
 import { createFeatureSelector, createSelector } from "@ngrx/store";
-import { selectFilters as selectUserFilters } from "state-management/selectors/user.selectors";
+import {
+  selectFilters as selectUserFilters,
+  selectIsLoggedIn,
+  selectUserAccessGroups,
+} from "state-management/selectors/user.selectors";
 import { scientificConditionsToQuery } from "shared/modules/shared-condition/utils";
 import { DateRange, DateRangeFilter } from "state-management/models";
 
@@ -39,6 +43,21 @@ export const selectRelatedDatasetsCountIsLoading = createSelector(
 export const selectCurrentDataset = createSelector(
   selectDatasetState,
   (state) => state.currentSet,
+);
+
+export const selectCurrentDatasetDepositionAccess = createSelector(
+  selectCurrentDataset,
+  selectUserAccessGroups,
+  selectIsLoggedIn,
+  (dataset, accessGroups, isLoggedIn) =>
+    dataset
+      ? {
+          pid: dataset.pid,
+          canDeposit:
+            isLoggedIn &&
+            (dataset.ownerGroup !== undefined && accessGroups.includes(dataset.ownerGroup)),
+        }
+      : null,
 );
 
 export const selectCurrentDatasetWithoutFileInfo = createSelector(

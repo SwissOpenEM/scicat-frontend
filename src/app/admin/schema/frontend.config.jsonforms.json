@@ -25,6 +25,14 @@
       "addDatasetEnabled": { "type": "boolean" },
       "archiveWorkflowEnabled": { "type": "boolean" },
       "realTimeUpdatesEnabled": { "type": "boolean" },
+      "datasetDepositionEnabled": {
+        "type": "boolean",
+        "description": "Show the Deposition tab when an endpoint is configured."
+      },
+      "datasetDepositionEndpoint": {
+        "type": "string",
+        "description": "Backend endpoint reserved for future deposition requests. Leave blank to hide the tab. Do not include credentials."
+      },
       "datasetReduceEnabled": { "type": "boolean" },
       "datasetRelationshipsEnabled": { "type": "boolean" },
       "datasetJsonScientificMetadata": { "type": "boolean" },
@@ -631,6 +639,14 @@
           },
           { "type": "Control", "scope": "#/properties/allowConfigOverrides" },
           { "type": "Control", "scope": "#/properties/archiveWorkflowEnabled" },
+          {
+            "type": "Control",
+            "scope": "#/properties/datasetDepositionEnabled"
+          },
+          {
+            "type": "Control",
+            "scope": "#/properties/datasetDepositionEndpoint"
+          },
           { "type": "Control", "scope": "#/properties/datasetReduceEnabled" },
           {
             "type": "Control",

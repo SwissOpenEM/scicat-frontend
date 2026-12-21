@@ -6,7 +6,10 @@ import {
   RouterStateSnapshot,
   UrlTree,
 } from "@angular/router";
-import { AppConfigService } from "app-config.service";
+import {
+  AppConfigService,
+  isDatasetDepositionAvailable,
+} from "app-config.service";
 
 @Injectable({
   providedIn: "root",
@@ -30,6 +33,9 @@ export class ServiceGuard implements CanActivate {
         break;
       case "reduce":
         shouldActivate = this.appConfig.datasetReduceEnabled;
+        break;
+      case "deposition":
+        shouldActivate = isDatasetDepositionAvailable(this.appConfig);
         break;
     }
     if (!shouldActivate) {

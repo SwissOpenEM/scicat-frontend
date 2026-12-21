@@ -1,0 +1,18 @@
+@if (datasetAccess$ | async; as datasetAccess) {
+  @if (datasetAccess.canDeposit) {
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Deposition</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p>Dataset PID: {{ datasetAccess.pid }}</p>
+        <p>Deposition submission is not yet available.</p>
+      </mat-card-content>
+    </mat-card>
+  } @else {
+    <error-page
+      errorTitle="Deposition unavailable"
+      message="Only signed-in dataset owner-group members and admins can access deposition."
+    ></error-page>
+  }
+}

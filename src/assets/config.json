@@ -4,6 +4,8 @@
   "addScientificMetadataKeysAsColumn": false,
   "allowConfigOverrides": true,
   "archiveWorkflowEnabled": false,
+  "datasetDepositionEnabled": false,
+  "datasetDepositionEndpoint": "",
   "datasetReduceEnabled": true,
   "datasetRelationshipsEnabled": true,
   "datasetJsonScientificMetadata": true,
