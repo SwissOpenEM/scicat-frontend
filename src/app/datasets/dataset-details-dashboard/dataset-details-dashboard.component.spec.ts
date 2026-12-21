@@ -33,6 +33,7 @@ import {
   selectIsCurrentDatasetInBatch,
 } from "state-management/selectors/datasets.selectors";
 import {
+  selectIsAdmin,
   selectIsLoading,
   selectIsLoggedIn,
   selectUserAccessGroups,
@@ -66,9 +67,11 @@ describe("DetailsDashboardComponent", () => {
       ],
       providers: [
         provideMockStore({
+          initialState: {},
           selectors: [
             { selector: selectCurrentDataset, value: undefined },
             { selector: selectIsCurrentDatasetInBatch, value: false },
+            { selector: selectIsAdmin, value: false },
             { selector: selectIsLoading, value: false },
             { selector: selectIsLoggedIn, value: false },
             { selector: selectUserAccessGroups, value: [] },

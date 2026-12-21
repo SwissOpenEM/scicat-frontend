@@ -5,40 +5,18 @@
         <mat-card-title>Deposition</mat-card-title>
       </mat-card-header>
       <mat-card-content>
-        @if (activeWorkflow) {
-          <h3>{{ activeWorkflow }} workflow</h3>
-
-          @switch (activeWorkflow) {
-            @case ("EMPIAR") {
-              <app-empiar-workflow (backToChooser)="resetWorkflow()" />
-            }
-            @case ("OneDep") {
-              <app-onedep-workflow (backToChooser)="resetWorkflow()" />
-            }
-          }
-        } @else {
-          <p>Choose a deposition workflow to preview.</p>
-          <mat-radio-group
-            aria-label="Choose a deposition workflow"
-            [formControl]="workflowChoice"
-          >
-            @for (workflow of workflows; track workflow) {
-              <mat-radio-button [value]="workflow">{{
-                workflow
-              }}</mat-radio-button>
-            }
-          </mat-radio-group>
-          <div>
+        <p>Choose a deposition workflow to preview.</p>
+        <div>
+          @for (workflow of workflows; track workflow) {
             <button
               mat-stroked-button
               type="button"
-              [disabled]="workflowChoice.value === null"
-              (click)="startWorkflow()"
+              (click)="openWorkflow(workflow)"
             >
-              Start workflow
+              {{ workflow }}
             </button>
-          </div>
-        }
+          }
+        </div>
       </mat-card-content>
     </mat-card>
   } @else {
@@ -48,3 +26,14 @@
     ></error-page>
   }
 }
+
+<ng-template #workflowDialog let-workflow>
+  @switch (workflow) {
+    @case ("EMPIAR") {
+      <app-empiar-workflow />
+    }
+    @case ("OneDep") {
+      <app-onedep-workflow />
+    }
+  }
+</ng-template>

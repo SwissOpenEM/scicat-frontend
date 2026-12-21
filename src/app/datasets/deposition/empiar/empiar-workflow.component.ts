@@ -1,10 +1,11 @@
-import { Component, EventEmitter, Output } from "@angular/core";
+import { Component } from "@angular/core";
 
 @Component({
   selector: "app-empiar-workflow",
   templateUrl: "./empiar-workflow.component.html",
+  styleUrls: ["../deposition-dialog.scss"],
   standalone: false,
 })
 export class EmpiarWorkflowComponent {
-  @Output() backToChooser = new EventEmitter<void>();
+  readonly steps = ["Download metadata file"];
 }

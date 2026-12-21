@@ -1,49 +1,80 @@
-<mat-horizontal-stepper aria-label="OneDep workflow">
-  <mat-step label="Log in to OneDep" [completed]="false">
-    <p>
-      Get a token from the OneDep website and paste it below.
-    </p>
-    <div>
-      <mat-form-field>
-        <mat-label>OneDep-Key</mat-label>
-        <input matInput type="password" name="OneDep-Key" autocomplete="off" />
-      </mat-form-field>
-    </div>
-    <button mat-stroked-button type="button" (click)="backToChooser.emit()">
-      Back
-    </button>
-    <button mat-stroked-button type="button" disabled>Log in to OneDep</button>
-    <button mat-stroked-button matStepperNext type="button">Next</button>
-  </mat-step>
-  <mat-step label="Choose files and add metadata" [completed]="false">
-    <p>
-      Select example files and add draft metadata. No real files are selected,
-      and drafts are not saved.
-    </p>
-    @for (file of exampleFiles; track file.name) {
-      <div>
-        <mat-checkbox [formControl]="file.draft.controls.selected">
-          {{ file.name }}
-        </mat-checkbox>
-        @if (file.draft.controls.selected.value) {
-          <mat-form-field>
-            <mat-label>Metadata for {{ file.name }}</mat-label>
-            <textarea
+<app-deposition-dialog-header
+  title="OneDep workflow"
+  [steps]="steps"
+  [activeStep]="activeStep"
+/>
+
+<mat-dialog-content class="mat-typography">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>{{ steps[activeStep] }}</mat-card-title>
+    </mat-card-header>
+    <mat-card-content class="deposition-vertical-layout">
+      @switch (activeStep) {
+        @case (0) {
+          <p>Get a token from the OneDep website and paste it below.</p>
+          <mat-form-field class="form-full-width">
+            <mat-label>OneDep-Key</mat-label>
+            <input
               matInput
-              [formControl]="file.draft.controls.metadata"
-            ></textarea>
+              type="password"
+              name="OneDep-Key"
+              autocomplete="off"
+              [formControl]="oneDepKey"
+            />
           </mat-form-field>
+          <div>
+            <button mat-raised-button color="primary" type="button" disabled>
+              Log in to OneDep
+            </button>
+          </div>
         }
-      </div>
-    }
-    <button mat-stroked-button matStepperPrevious type="button">Back</button>
-    <button mat-stroked-button matStepperNext type="button">Next</button>
-  </mat-step>
-  <mat-step label="Upload" [completed]="false">
-    <p>Uploading to OneDep is not available in this preview.</p>
-    <button mat-stroked-button matStepperPrevious type="button">Back</button>
-    <button mat-flat-button color="primary" type="button" disabled>
-      Upload
+        @case (1) {
+          <p>
+            Select example files and add draft metadata. No real files are
+            selected, and drafts are not saved.
+          </p>
+          @for (file of exampleFiles; track file.name) {
+            <div>
+              <mat-checkbox [formControl]="file.draft.controls.selected">
+                {{ file.name }}
+              </mat-checkbox>
+              @if (file.draft.controls.selected.value) {
+                <mat-form-field class="form-full-width">
+                  <mat-label>Metadata for {{ file.name }}</mat-label>
+                  <textarea
+                    matInput
+                    [formControl]="file.draft.controls.metadata"
+                  ></textarea>
+                </mat-form-field>
+              }
+            </div>
+          }
+        }
+        @case (2) {
+          <p>Uploading to OneDep is not available in this preview.</p>
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  @if (activeStep === 0) {
+    <button mat-button mat-dialog-close>Cancel</button>
+  } @else {
+    <button mat-button type="button" (click)="back()">Back</button>
+  }
+  @if (activeStep < steps.length - 1) {
+    <button
+      mat-button
+      color="primary"
+      type="button"
+      cdkFocusInitial
+      (click)="next()"
+    >
+      Next
     </button>
-  </mat-step>
-</mat-horizontal-stepper>
+  } @else {
+    <button mat-button color="primary" type="button" disabled>Upload</button>
+  }
+</mat-dialog-actions>

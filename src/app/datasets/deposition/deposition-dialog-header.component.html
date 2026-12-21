@@ -1,0 +1,34 @@
+<div class="deposition-dialog-header">
+  <div class="deposition-title-row">
+    <h2 mat-dialog-title>{{ title }}</h2>
+    <button
+      mat-icon-button
+      mat-dialog-close
+      aria-label="Close"
+      class="deposition-close-button"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="deposition-stepper-header">
+    <!-- Recreate the read-only stepper per step: non-editable steps cannot be re-selected. -->
+    @for (selectedIndex of [activeStep]; track selectedIndex) {
+      <mat-stepper
+        [linear]="true"
+        [selectedIndex]="selectedIndex"
+        [attr.aria-label]="title"
+      >
+        @for (step of steps; track step; let index = $index) {
+          <mat-step
+            [completed]="selectedIndex > index"
+            [editable]="false"
+            [stepControl]="null"
+          >
+            <ng-template matStepLabel>{{ step }}</ng-template>
+          </mat-step>
+        }
+      </mat-stepper>
+    }
+  </div>
+</div>

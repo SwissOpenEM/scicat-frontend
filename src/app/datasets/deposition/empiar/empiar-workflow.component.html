@@ -1,11 +1,18 @@
-<mat-horizontal-stepper aria-label="EMPIAR workflow">
-  <mat-step label="Download metadata file" [completed]="false">
-    <p>The metadata download is not available in this preview.</p>
-    <button mat-stroked-button type="button" (click)="backToChooser.emit()">
-      Back
-    </button>
-    <button mat-flat-button color="primary" type="button" disabled>
-      Download metadata file
-    </button>
-  </mat-step>
-</mat-horizontal-stepper>
+<app-deposition-dialog-header title="EMPIAR workflow" [steps]="steps" />
+
+<mat-dialog-content class="mat-typography">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Download metadata file</mat-card-title>
+    </mat-card-header>
+    <mat-card-content class="deposition-vertical-layout">
+      <p>The metadata download is not available in this preview.</p>
+    </mat-card-content>
+  </mat-card>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Cancel</button>
+  <button mat-button color="primary" type="button" disabled>
+    Download metadata file
+  </button>
+</mat-dialog-actions>

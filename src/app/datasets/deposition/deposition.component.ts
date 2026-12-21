@@ -1,5 +1,5 @@
-import { Component } from "@angular/core";
-import { FormControl } from "@angular/forms";
+import { Component, OnDestroy, TemplateRef, ViewChild } from "@angular/core";
+import { MatDialog, MatDialogRef } from "@angular/material/dialog";
 import { ActivatedRoute } from "@angular/router";
 import { Store } from "@ngrx/store";
 import { combineLatest, distinctUntilChanged, map, tap } from "rxjs";
@@ -12,10 +12,13 @@ type DepositionWorkflow = "EMPIAR" | "OneDep";
   templateUrl: "./deposition.component.html",
   standalone: false,
 })
-export class DepositionComponent {
+export class DepositionComponent implements OnDestroy {
+  private dialogRef: MatDialogRef<unknown> | null = null;
+
   readonly workflows: readonly DepositionWorkflow[] = ["EMPIAR", "OneDep"];
-  readonly workflowChoice = new FormControl<DepositionWorkflow | null>(null);
-  activeWorkflow: DepositionWorkflow | null = null;
+
+  @ViewChild("workflowDialog")
+  workflowDialog: TemplateRef<{ $implicit: DepositionWorkflow }>;
 
   datasetAccess$ = combineLatest([
     this.route.parent.paramMap,
@@ -29,20 +32,38 @@ export class DepositionComponent {
         previous?.pid === current?.pid &&
         previous?.canDeposit === current?.canDeposit,
     ),
-    tap(() => this.resetWorkflow()),
+    tap(() => this.closeWorkflow()),
   );
 
   constructor(
     private route: ActivatedRoute,
     private store: Store,
+    private dialog: MatDialog,
   ) {}
 
-  startWorkflow(): void {
-    this.activeWorkflow = this.workflowChoice.value;
+  openWorkflow(workflow: DepositionWorkflow): void {
+    this.closeWorkflow();
+    const dialogRef = this.dialog.open(this.workflowDialog, {
+      data: workflow,
+      width: "auto",
+      minWidth: "40%",
+      maxWidth: "1400px",
+      disableClose: true,
+      ariaLabel: `${workflow} workflow`,
+    });
+    this.dialogRef = dialogRef;
+    dialogRef.afterClosed().subscribe(() => {
+      if (this.dialogRef === dialogRef) {
+        this.dialogRef = null;
+      }
+    });
   }
 
-  resetWorkflow(): void {
-    this.activeWorkflow = null;
-    this.workflowChoice.reset();
+  closeWorkflow(): void {
+    this.dialogRef?.close();
+  }
+
+  ngOnDestroy(): void {
+    this.closeWorkflow();
   }
 }

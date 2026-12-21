@@ -9,19 +9,19 @@ import { MatButtonHarness } from "@angular/material/button/testing";
 import { MatCardModule } from "@angular/material/card";
 import { MatCheckboxModule } from "@angular/material/checkbox";
 import { MatCheckboxHarness } from "@angular/material/checkbox/testing";
+import { MatDialogModule } from "@angular/material/dialog";
+import { MatDialogHarness } from "@angular/material/dialog/testing";
 import { MatFormFieldModule } from "@angular/material/form-field";
+import { MatIconModule } from "@angular/material/icon";
 import { MatInputModule } from "@angular/material/input";
 import { MatInputHarness } from "@angular/material/input/testing";
-import { MatRadioModule } from "@angular/material/radio";
-import { MatRadioGroupHarness } from "@angular/material/radio/testing";
 import { MatStepperModule } from "@angular/material/stepper";
 import {
   MatStepperHarness,
-  MatStepperNextHarness,
-  MatStepperPreviousHarness,
   StepperOrientation,
 } from "@angular/material/stepper/testing";
 import { provideRouter, Router, RouterOutlet } from "@angular/router";
+import { NoopAnimationsModule } from "@angular/platform-browser/animations";
 import { RouterTestingHarness } from "@angular/router/testing";
 import { MockStore, provideMockStore } from "@ngrx/store/testing";
 import { AppConfigService } from "app-config.service";
@@ -33,6 +33,7 @@ import {
   selectIsLoggedIn,
   selectUserAccessGroups,
 } from "state-management/selectors/user.selectors";
+import { DepositionDialogHeaderComponent } from "./deposition-dialog-header.component";
 import { DepositionComponent } from "./deposition.component";
 import { EmpiarWorkflowComponent } from "./empiar/empiar-workflow.component";
 import { OnedepWorkflowComponent } from "./onedep/onedep-workflow.component";
@@ -55,14 +56,28 @@ describe("DepositionComponent", () => {
   };
   let store: MockStore;
 
-  async function startWorkflow(loader: HarnessLoader, label: string) {
-    const choices = await loader.getHarness(MatRadioGroupHarness);
-    await choices.checkRadioButton({ label });
-    const start = await loader.getHarness(
-      MatButtonHarness.with({ text: "Start workflow" }),
-    );
-    await start.click();
-    return loader.getHarness(MatStepperHarness);
+  const chooser = MatButtonHarness.with({ text: "OneDep" });
+
+  async function startWorkflow(loader: HarnessLoader, text: string) {
+    await (await loader.getHarness(MatButtonHarness.with({ text }))).click();
+    const dialog = await loader.getHarness(MatDialogHarness);
+    expect(await dialog.getTitleText()).toBe(`${text} workflow`);
+    return dialog;
+  }
+
+  async function stepLabels(dialog: MatDialogHarness) {
+    const steps = await (await dialog.getHarness(MatStepperHarness)).getSteps();
+    return Promise.all(steps.map((step) => step.getLabel()));
+  }
+
+  async function selectedStep(dialog: MatDialogHarness) {
+    const stepper = await dialog.getHarness(MatStepperHarness);
+    const [step] = await stepper.getSteps({ selected: true });
+    return step.getLabel();
+  }
+
+  async function clickAction(dialog: MatDialogHarness, text: string) {
+    await (await dialog.getHarness(MatButtonHarness.with({ text }))).click();
   }
 
   beforeEach(() => {
@@ -70,6 +85,7 @@ describe("DepositionComponent", () => {
     TestBed.configureTestingModule({
       declarations: [
         DepositionComponent,
+        DepositionDialogHeaderComponent,
         EmpiarWorkflowComponent,
         OnedepWorkflowComponent,
       ],
@@ -80,8 +96,10 @@ describe("DepositionComponent", () => {
         MatCardModule,
         MatCheckboxModule,
         MatFormFieldModule,
+        MatIconModule,
         MatInputModule,
-        MatRadioModule,
+        MatDialogModule,
+        NoopAnimationsModule,
         MatStepperModule,
         ErrorPageModule,
       ],
@@ -124,131 +142,128 @@ describe("DepositionComponent", () => {
     });
   }
 
-  it("requires a workflow choice and previews only the EMPIAR download step", async () => {
+  it("opens the EMPIAR workflow in a popup with only the download step", async () => {
     config.datasetDepositionEnabled = true;
     config.datasetDepositionEndpoint = "/depositions";
     const harness = await RouterTestingHarness.create(depositionUrl);
-    const loader = TestbedHarnessEnvironment.loader(harness.fixture);
-
-    const start = await loader.getHarness(
-      MatButtonHarness.with({ text: "Start workflow" }),
+    const loader = TestbedHarnessEnvironment.documentRootLoader(
+      harness.fixture,
     );
-    expect(await start.isDisabled()).toBeTrue();
-    expect(await loader.hasHarness(MatStepperHarness)).toBeFalse();
+    expect(await loader.hasHarness(MatDialogHarness)).toBeFalse();
 
-    const stepper = await startWorkflow(loader, "EMPIAR");
-    const steps = await stepper.getSteps();
-    expect(await Promise.all(steps.map((step) => step.getLabel()))).toEqual([
-      "Download metadata file",
-    ]);
-    expect(await stepper.getOrientation()).toBe(StepperOrientation.HORIZONTAL);
-    const download = await steps[0].getHarness(
+    const dialog = await startWorkflow(loader, "EMPIAR");
+    expect(await stepLabels(dialog)).toEqual(["Download metadata file"]);
+    expect(
+      await (await dialog.getHarness(MatStepperHarness)).getOrientation(),
+    ).toBe(StepperOrientation.HORIZONTAL);
+    const download = await dialog.getHarness(
       MatButtonHarness.with({ text: "Download metadata file" }),
     );
     expect(await download.isDisabled()).toBeTrue();
 
-    await (
-      await steps[0].getHarness(MatButtonHarness.with({ text: "Back" }))
-    ).click();
-    expect(await loader.hasHarness(MatStepperHarness)).toBeFalse();
-    expect(await loader.hasHarness(MatRadioGroupHarness)).toBeTrue();
+    await clickAction(dialog, "Cancel");
+    expect(await loader.hasHarness(MatDialogHarness)).toBeFalse();
+    expect(await loader.hasHarness(chooser)).toBeTrue();
   });
 
-  it("previews the OneDep steps with local drafts and disabled external actions", async () => {
+  it("opens the OneDep steps in a popup with local drafts and disabled external actions", async () => {
     config.datasetDepositionEnabled = true;
     config.datasetDepositionEndpoint = "/depositions";
     const harness = await RouterTestingHarness.create(depositionUrl);
-    const loader = TestbedHarnessEnvironment.loader(harness.fixture);
+    const loader = TestbedHarnessEnvironment.documentRootLoader(
+      harness.fixture,
+    );
+    const keyField = MatInputHarness.with({ selector: '[name="OneDep-Key"]' });
 
-    const stepper = await startWorkflow(loader, "OneDep");
-    const steps = await stepper.getSteps();
-    expect(await Promise.all(steps.map((step) => step.getLabel()))).toEqual([
+    const dialog = await startWorkflow(loader, "OneDep");
+    expect(await stepLabels(dialog)).toEqual([
       "Log in to OneDep",
       "Choose files and add metadata",
       "Upload",
     ]);
-
-    const [login, files, upload] = steps;
-    const loginButton = await login.getHarness(
+    expect(await selectedStep(dialog)).toBe("Log in to OneDep");
+    const loginButton = await dialog.getHarness(
       MatButtonHarness.with({ text: "Log in to OneDep" }),
     );
-    expect(await login.isSelected()).toBeTrue();
     expect(await loginButton.isDisabled()).toBeTrue();
-    const keyField = MatInputHarness.with({ selector: '[name="OneDep-Key"]' });
-    const key = await login.getHarness(keyField);
+    const key = await dialog.getHarness(keyField);
     expect(await key.getType()).toBe("password");
     await key.setValue("example-token");
-    expect(await key.getValue()).toBe("example-token");
-    await (await login.getHarness(MatStepperNextHarness)).click();
-    expect(await files.isSelected()).toBeTrue();
 
-    const [map, model] = await files.getAllHarnesses(MatCheckboxHarness);
+    await clickAction(dialog, "Next");
+    expect(await selectedStep(dialog)).toBe("Choose files and add metadata");
+    const [map, model] = await dialog.getAllHarnesses(MatCheckboxHarness);
     await map.check();
-    const mapMetadata = await files.getHarness(MatInputHarness);
-    await mapMetadata.setValue("Example map metadata");
+    await (
+      await dialog.getHarness(MatInputHarness)
+    ).setValue("Example map metadata");
     await model.check();
-    const [, modelMetadata] = await files.getAllHarnesses(MatInputHarness);
+    const [, modelMetadata] = await dialog.getAllHarnesses(MatInputHarness);
     expect(await modelMetadata.getValue()).toBe("");
 
-    await (await files.getHarness(MatStepperNextHarness)).click();
-    expect(await upload.isSelected()).toBeTrue();
-    const uploadButton = await upload.getHarness(
+    await clickAction(dialog, "Next");
+    expect(await selectedStep(dialog)).toBe("Upload");
+    const uploadButton = await dialog.getHarness(
       MatButtonHarness.with({ text: "Upload" }),
     );
     expect(await uploadButton.isDisabled()).toBeTrue();
-    await (await upload.getHarness(MatStepperPreviousHarness)).click();
-    expect(await files.isSelected()).toBeTrue();
+
+    await clickAction(dialog, "Back");
+    expect(await selectedStep(dialog)).toBe("Choose files and add metadata");
+    const [mapMetadata] = await dialog.getAllHarnesses(MatInputHarness);
     expect(await mapMetadata.getValue()).toBe("Example map metadata");
 
-    await (await files.getHarness(MatStepperPreviousHarness)).click();
-    expect(await login.isSelected()).toBeTrue();
+    await clickAction(dialog, "Back");
+    expect(await selectedStep(dialog)).toBe("Log in to OneDep");
+    expect(await (await dialog.getHarness(keyField)).getValue()).toBe(
+      "example-token",
+    );
     await (
-      await login.getHarness(MatButtonHarness.with({ text: "Back" }))
+      await dialog.getHarness(
+        MatButtonHarness.with({ selector: '[aria-label="Close"]' }),
+      )
     ).click();
-    expect(await loader.hasHarness(MatStepperHarness)).toBeFalse();
-    expect(await loader.hasHarness(MatRadioGroupHarness)).toBeTrue();
+    expect(await loader.hasHarness(MatDialogHarness)).toBeFalse();
+    expect(await loader.hasHarness(chooser)).toBeTrue();
+
     const restarted = await startWorkflow(loader, "OneDep");
-    const [restartedLogin, restartedFiles] = await restarted.getSteps();
-    expect(await restartedLogin.isSelected()).toBeTrue();
-    const restartedKey = await restartedLogin.getHarness(keyField);
-    expect(await restartedKey.getValue()).toBe("");
-    await (await restartedLogin.getHarness(MatStepperNextHarness)).click();
-    const [restartedMap] =
-      await restartedFiles.getAllHarnesses(MatCheckboxHarness);
+    expect(await selectedStep(restarted)).toBe("Log in to OneDep");
+    expect(await (await restarted.getHarness(keyField)).getValue()).toBe("");
+    await clickAction(restarted, "Next");
+    const [restartedMap] = await restarted.getAllHarnesses(MatCheckboxHarness);
     expect(await restartedMap.isChecked()).toBeFalse();
-    await restartedMap.check();
-    const restartedMetadata = await restartedFiles.getHarness(MatInputHarness);
-    expect(await restartedMetadata.getValue()).toBe("");
   });
 
   it("shows only the current route's dataset to an owner-group member", async () => {
     config.datasetDepositionEnabled = true;
     config.datasetDepositionEndpoint = "/depositions";
     const harness = await RouterTestingHarness.create(depositionUrl);
-    const loader = TestbedHarnessEnvironment.loader(harness.fixture);
+    const loader = TestbedHarnessEnvironment.documentRootLoader(
+      harness.fixture,
+    );
     await startWorkflow(loader, "OneDep");
 
     await harness.navigateByUrl("/datasets/next-dataset/deposition");
-    expect(await loader.hasHarness(MatStepperHarness)).toBeFalse();
-    expect(await loader.hasHarness(MatRadioGroupHarness)).toBeFalse();
+    expect(await loader.hasHarness(MatDialogHarness)).toBeFalse();
+    expect(await loader.hasHarness(chooser)).toBeFalse();
 
     store.overrideSelector(selectCurrentDataset, {
       ...dataset,
       pid: "next-dataset",
     });
     store.refreshState();
-    expect(await loader.hasHarness(MatStepperHarness)).toBeFalse();
-    expect(await loader.hasHarness(MatRadioGroupHarness)).toBeTrue();
+    expect(await loader.hasHarness(MatDialogHarness)).toBeFalse();
+    expect(await loader.hasHarness(chooser)).toBeTrue();
 
     await startWorkflow(loader, "EMPIAR");
     store.overrideSelector(selectIsLoggedIn, false);
     store.refreshState();
-    expect(await loader.hasHarness(MatStepperHarness)).toBeFalse();
+    expect(await loader.hasHarness(MatDialogHarness)).toBeFalse();
 
     store.overrideSelector(selectIsLoggedIn, true);
     store.refreshState();
-    expect(await loader.hasHarness(MatStepperHarness)).toBeFalse();
-    expect(await loader.hasHarness(MatRadioGroupHarness)).toBeTrue();
+    expect(await loader.hasHarness(MatDialogHarness)).toBeFalse();
+    expect(await loader.hasHarness(chooser)).toBeTrue();
   });
 
   it("denies non-members and signed-out users but allows signed-in admins", async () => {
@@ -256,11 +271,13 @@ describe("DepositionComponent", () => {
     config.datasetDepositionEndpoint = "/depositions";
     store.overrideSelector(selectUserAccessGroups, []);
     const harness = await RouterTestingHarness.create(depositionUrl);
-    const loader = TestbedHarnessEnvironment.loader(harness.fixture);
+    const loader = TestbedHarnessEnvironment.documentRootLoader(
+      harness.fixture,
+    );
     expect(harness.routeNativeElement.textContent).toContain(
       "Deposition unavailable",
     );
-    expect(await loader.hasHarness(MatRadioGroupHarness)).toBeFalse();
+    expect(await loader.hasHarness(chooser)).toBeFalse();
 
     store.overrideSelector(selectIsAdmin, true);
     store.refreshState();
@@ -268,10 +285,10 @@ describe("DepositionComponent", () => {
     expect(harness.routeNativeElement.textContent).toContain(
       "Deposition unavailable",
     );
-    expect(await loader.hasHarness(MatRadioGroupHarness)).toBeFalse();
+    expect(await loader.hasHarness(chooser)).toBeFalse();
 
     store.overrideSelector(selectIsLoggedIn, false);
     store.refreshState();
-    expect(await loader.hasHarness(MatRadioGroupHarness)).toBeFalse();
+    expect(await loader.hasHarness(chooser)).toBeFalse();
   });
 });

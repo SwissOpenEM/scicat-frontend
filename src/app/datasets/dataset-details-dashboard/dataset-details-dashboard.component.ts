@@ -15,6 +15,7 @@ import {
   selectIsLoading,
   selectIsLoggedIn,
   selectProfile,
+  selectUserAccessGroups,
 } from "state-management/selectors/user.selectors";
 import {
   ActivatedRoute,
@@ -217,8 +218,8 @@ export class DatasetDetailsDashboardComponent
 
   userProfile$ = this.store.select(selectProfile);
   isAdmin$ = this.store.select(selectIsAdmin);
-  accessGroups$: Observable<string[]> = this.userProfile$.pipe(
-    map((profile) => (profile ? profile.accessGroups : [])),
+  accessGroups$: Observable<string[]> = this.store.select(
+    selectUserAccessGroups,
   );
   isInBatch$: Observable<boolean>;
 
