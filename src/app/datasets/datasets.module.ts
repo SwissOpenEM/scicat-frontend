@@ -93,6 +93,8 @@ import { OverlayModule } from "@angular/cdk/overlay";
 import { SharedConditionModule } from "shared/modules/shared-condition/shared-condition.module";
 import { RelationshipsComponent } from "./relationships/relationships.component";
 import { DepositionComponent } from "./deposition/deposition.component";
+import { EmpiarWorkflowComponent } from "./deposition/empiar/empiar-workflow.component";
+import { OnedepWorkflowComponent } from "./deposition/onedep/onedep-workflow.component";
 import { RelatedIdentifierCellComponent } from "./relationships/related-identifier-cell/related-identifier-cell.component";
 import { ActionEffects } from "state-management/effects/actions.effect";
 import { filesReducer } from "state-management/reducers/files.reducer";
@@ -195,6 +197,8 @@ import { filesReducer } from "state-management/reducers/files.reducer";
     RelatedDatasetsComponent,
     RelationshipsComponent,
     DepositionComponent,
+    EmpiarWorkflowComponent,
+    OnedepWorkflowComponent,
     RelatedIdentifierCellComponent,
     DatasetsFilterSettingsComponent,
   ],

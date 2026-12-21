@@ -1,0 +1,11 @@
+<mat-horizontal-stepper aria-label="EMPIAR workflow">
+  <mat-step label="Download metadata file" [completed]="false">
+    <p>The metadata download is not available in this preview.</p>
+    <button mat-stroked-button type="button" (click)="backToChooser.emit()">
+      Back
+    </button>
+    <button mat-flat-button color="primary" type="button" disabled>
+      Download metadata file
+    </button>
+  </mat-step>
+</mat-horizontal-stepper>

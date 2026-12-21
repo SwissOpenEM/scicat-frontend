@@ -1,0 +1,49 @@
+<mat-horizontal-stepper aria-label="OneDep workflow">
+  <mat-step label="Log in to OneDep" [completed]="false">
+    <p>
+      Get a token from the OneDep website and paste it below.
+    </p>
+    <div>
+      <mat-form-field>
+        <mat-label>OneDep-Key</mat-label>
+        <input matInput type="password" name="OneDep-Key" autocomplete="off" />
+      </mat-form-field>
+    </div>
+    <button mat-stroked-button type="button" (click)="backToChooser.emit()">
+      Back
+    </button>
+    <button mat-stroked-button type="button" disabled>Log in to OneDep</button>
+    <button mat-stroked-button matStepperNext type="button">Next</button>
+  </mat-step>
+  <mat-step label="Choose files and add metadata" [completed]="false">
+    <p>
+      Select example files and add draft metadata. No real files are selected,
+      and drafts are not saved.
+    </p>
+    @for (file of exampleFiles; track file.name) {
+      <div>
+        <mat-checkbox [formControl]="file.draft.controls.selected">
+          {{ file.name }}
+        </mat-checkbox>
+        @if (file.draft.controls.selected.value) {
+          <mat-form-field>
+            <mat-label>Metadata for {{ file.name }}</mat-label>
+            <textarea
+              matInput
+              [formControl]="file.draft.controls.metadata"
+            ></textarea>
+          </mat-form-field>
+        }
+      </div>
+    }
+    <button mat-stroked-button matStepperPrevious type="button">Back</button>
+    <button mat-stroked-button matStepperNext type="button">Next</button>
+  </mat-step>
+  <mat-step label="Upload" [completed]="false">
+    <p>Uploading to OneDep is not available in this preview.</p>
+    <button mat-stroked-button matStepperPrevious type="button">Back</button>
+    <button mat-flat-button color="primary" type="button" disabled>
+      Upload
+    </button>
+  </mat-step>
+</mat-horizontal-stepper>
