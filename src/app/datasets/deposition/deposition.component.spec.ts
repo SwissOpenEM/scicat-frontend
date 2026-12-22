@@ -159,7 +159,23 @@ describe("DepositionComponent", () => {
     const download = await dialog.getHarness(
       MatButtonHarness.with({ text: "Download metadata file" }),
     );
-    expect(await download.isDisabled()).toBeTrue();
+    expect(await download.isDisabled()).toBeFalse();
+    expect(await dialog.getText()).toContain(
+      "No metadata available to download",
+    );
+    const metadata = { resolution: { value: 3, unit: "Å" } };
+    store.overrideSelector(selectCurrentDataset, {
+      ...dataset,
+      scientificMetadata: metadata,
+    } as typeof dataset);
+    store.refreshState();
+    harness.fixture.detectChanges();
+    expect(await dialog.getText()).toContain(
+      "Metadata is available for download",
+    );
+    const log = spyOn(console, "log");
+    await download.click();
+    expect(log).toHaveBeenCalledWith(metadata);
 
     await clickAction(dialog, "Cancel");
     expect(await loader.hasHarness(MatDialogHarness)).toBeFalse();

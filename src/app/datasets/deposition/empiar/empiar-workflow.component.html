@@ -2,17 +2,26 @@
 
 <mat-dialog-content class="mat-typography">
   <mat-card>
-    <mat-card-header>
-      <mat-card-title>Download metadata file</mat-card-title>
-    </mat-card-header>
     <mat-card-content class="deposition-vertical-layout">
-      <p>The metadata download is not available in this preview.</p>
+      <p>
+        @if (hasMetadata$ | async) {
+          Metadata is available for download
+        } @else {
+          No metadata available to download
+        }
+      </p>
     </mat-card-content>
   </mat-card>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button mat-dialog-close>Cancel</button>
-  <button mat-button color="primary" type="button" disabled>
+  <button
+    mat-button
+    color="primary"
+    type="button"
+    (click)="downloadMetadata()"
+    [disabled]="!(hasMetadata$ | async)"
+  >
     Download metadata file
   </button>
 </mat-dialog-actions>
