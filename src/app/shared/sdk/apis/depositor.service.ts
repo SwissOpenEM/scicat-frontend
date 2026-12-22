@@ -40,8 +40,8 @@ export class Depositor {
   ) {}
 
   private getBaseUrl(): string {
-    const endpoint =
-      this.appConfigService.getConfig().datasetDepositionEndpoint ?? "";
+    const { depositorComponent } = this.appConfigService.getConfig();
+    const endpoint = depositorComponent?.depositorEndpoint ?? "";
     return endpoint.trim().replace(/\/+$/, "");
   }
 

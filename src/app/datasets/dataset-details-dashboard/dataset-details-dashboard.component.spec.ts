@@ -117,8 +117,10 @@ describe("DetailsDashboardComponent", () => {
     const hasDepositionTab = () =>
       component.navLinks.some((link) => link.location === "./deposition");
 
-    component.appConfig.datasetDepositionEnabled = true;
-    component.appConfig.datasetDepositionEndpoint = " ";
+    component.appConfig.depositorComponent = {
+      depositorEnabled: true,
+      depositorEndpoint: " ",
+    };
     store.overrideSelector(selectCurrentDataset, {
       pid: "dataset-id",
       ownerGroup: "owners",
@@ -128,7 +130,7 @@ describe("DetailsDashboardComponent", () => {
     store.refreshState();
     expect(hasDepositionTab()).toBeFalse();
 
-    component.appConfig.datasetDepositionEndpoint = "/depositions";
+    component.appConfig.depositorComponent.depositorEndpoint = "/depositions";
     store.overrideSelector(selectUserAccessGroups, ["owners"]);
     store.refreshState();
     expect(hasDepositionTab()).toBeTrue();

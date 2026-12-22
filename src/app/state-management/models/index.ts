@@ -77,6 +77,11 @@ export interface IngestorComponentConfig {
   ingestorAutodiscoveryOptions?: IngestorAutodiscovery[];
 }
 
+export interface DepositorComponentConfig {
+  depositorEnabled?: boolean;
+  depositorEndpoint?: string;
+}
+
 export enum DatasetViewFieldType {
   TEXT = "text",
   DATE = "date",

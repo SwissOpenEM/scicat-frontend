@@ -4,6 +4,7 @@ import {
   AppConfigInterface,
   AppConfigService,
   HelpMessages,
+  isDatasetDepositionAvailable,
 } from "app-config.service";
 import { Observable, of, throwError } from "rxjs";
 import { delay } from "rxjs/operators";
@@ -277,37 +278,66 @@ describe("AppConfigService", () => {
         spyOn(service["http"], "get").and.returnValue(
           of({
             ...appConfig,
-            datasetDepositionEnabled: true,
-            datasetDepositionEndpoint: endpoint,
+            depositorComponent: {
+              depositorEnabled: true,
+              depositorEndpoint: endpoint,
+            },
           }),
         );
 
         await service.loadAppConfig();
 
         expect(consoleError).toHaveBeenCalledOnceWith(
-          "Deposition tab is hidden: datasetDepositionEnabled is true, but datasetDepositionEndpoint must be a non-blank string.",
+          "Deposition tab is hidden: depositorComponent.depositorEnabled is true, but depositorComponent.depositorEndpoint must be a non-blank string.",
         );
       });
     }
 
-    for (const config of [
-      { datasetDepositionEnabled: false },
+    for (const { depositorComponent, available } of [
+      { depositorComponent: undefined, available: false },
       {
-        datasetDepositionEnabled: true,
-        datasetDepositionEndpoint: "/depositions",
+        depositorComponent: {
+          depositorEnabled: false,
+          depositorEndpoint: "/depositions",
+        },
+        available: false,
+      },
+      {
+        depositorComponent: {
+          depositorEnabled: true,
+          depositorEndpoint: "/depositions",
+        },
+        available: true,
       },
     ]) {
-      it(`should not log a deposition config error for ${JSON.stringify(config)}`, async () => {
+      it(`should set deposition availability to ${available} without a config error for ${JSON.stringify(depositorComponent)}`, async () => {
         const consoleError = spyOn(console, "error");
         spyOn(service["http"], "get").and.returnValue(
-          of({ ...appConfig, ...config }),
+          of({ ...appConfig, depositorComponent }),
         );
 
         await service.loadAppConfig();
 
+        expect(isDatasetDepositionAvailable(service.getConfig())).toBe(
+          available,
+        );
         expect(consoleError).not.toHaveBeenCalled();
       });
     }
+
+    it("should not enable deposition from the legacy top-level settings", async () => {
+      spyOn(service["http"], "get").and.returnValue(
+        of({
+          ...appConfig,
+          datasetDepositionEnabled: true,
+          datasetDepositionEndpoint: "/depositions",
+        }),
+      );
+
+      await service.loadAppConfig();
+
+      expect(isDatasetDepositionAvailable(service.getConfig())).toBeFalse();
+    });
 
     it("should default paginationPosition to both when missing", async () => {
       const configWithoutPaginationPosition = {

@@ -21,7 +21,9 @@ describe("Depositor", () => {
         {
           provide: AppConfigService,
           useValue: {
-            getConfig: () => ({ datasetDepositionEndpoint: `${baseUrl}/` }),
+            getConfig: () => ({
+              depositorComponent: { depositorEndpoint: ` ${baseUrl}/ ` },
+            }),
           },
         },
       ],

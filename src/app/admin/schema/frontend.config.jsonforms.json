@@ -16,6 +16,19 @@
           "ingestorEnabled": { "type": "boolean" }
         }
       },
+      "depositorComponent": {
+        "type": "object",
+        "properties": {
+          "depositorEnabled": {
+            "type": "boolean",
+            "description": "Show the Deposition tab when an endpoint is configured."
+          },
+          "depositorEndpoint": {
+            "type": "string",
+            "description": "Base URL of the depositor backend. Leave blank to hide the tab. Do not include credentials."
+          }
+        }
+      },
       "skipSciCatLoginPageEnabled": { "type": "boolean" },
       "addScientificMetadataKeysAsColumn": { "type": "boolean" },
       "allowConfigOverrides": { "type": "boolean" },
@@ -25,14 +38,6 @@
       "addDatasetEnabled": { "type": "boolean" },
       "archiveWorkflowEnabled": { "type": "boolean" },
       "realTimeUpdatesEnabled": { "type": "boolean" },
-      "datasetDepositionEnabled": {
-        "type": "boolean",
-        "description": "Show the Deposition tab when an endpoint is configured."
-      },
-      "datasetDepositionEndpoint": {
-        "type": "string",
-        "description": "Backend endpoint reserved for future deposition requests. Leave blank to hide the tab. Do not include credentials."
-      },
       "datasetReduceEnabled": { "type": "boolean" },
       "datasetRelationshipsEnabled": { "type": "boolean" },
       "datasetJsonScientificMetadata": { "type": "boolean" },
@@ -639,14 +644,6 @@
           },
           { "type": "Control", "scope": "#/properties/allowConfigOverrides" },
           { "type": "Control", "scope": "#/properties/archiveWorkflowEnabled" },
-          {
-            "type": "Control",
-            "scope": "#/properties/datasetDepositionEnabled"
-          },
-          {
-            "type": "Control",
-            "scope": "#/properties/datasetDepositionEndpoint"
-          },
           { "type": "Control", "scope": "#/properties/datasetReduceEnabled" },
           {
             "type": "Control",
@@ -702,6 +699,23 @@
           {
             "type": "Control",
             "scope": "#/properties/ingestorComponent/properties/ingestorEnabled"
+          }
+        ]
+      },
+      {
+        "type": "Group",
+        "label": "Depositor Component",
+        "options": {
+          "expandable": true
+        },
+        "elements": [
+          {
+            "type": "Control",
+            "scope": "#/properties/depositorComponent/properties/depositorEnabled"
+          },
+          {
+            "type": "Control",
+            "scope": "#/properties/depositorComponent/properties/depositorEndpoint"
           }
         ]
       },

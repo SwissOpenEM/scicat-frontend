@@ -4,8 +4,6 @@
   "addScientificMetadataKeysAsColumn": false,
   "allowConfigOverrides": true,
   "archiveWorkflowEnabled": false,
-  "datasetDepositionEnabled": false,
-  "datasetDepositionEndpoint": "",
   "datasetReduceEnabled": true,
   "datasetRelationshipsEnabled": true,
   "datasetJsonScientificMetadata": true,
@@ -45,6 +43,10 @@
         "facilityBackend": "http://localhost:8888"
       }
     ]
+  },
+  "depositorComponent": {
+    "depositorEnabled": false,
+    "depositorEndpoint": ""
   },
   "logbookEnabled": true,
   "loginFormEnabled": true,

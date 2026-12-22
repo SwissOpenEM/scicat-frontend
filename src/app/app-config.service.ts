@@ -12,6 +12,7 @@ import { DEFAULT_DATASET_VIEW_MODES } from "datasets/dataset-view-modes.defaults
 import {
   DatasetDetailComponentConfig,
   DatasetViewsConfig,
+  DepositorComponentConfig,
   IngestorComponentConfig,
   LabelsLocalization,
   ListSettings,
@@ -135,8 +136,6 @@ export interface AppConfigInterface {
   accessTokenPrefix: string;
   addDatasetEnabled: boolean;
   archiveWorkflowEnabled: boolean;
-  datasetDepositionEnabled?: boolean;
-  datasetDepositionEndpoint?: string;
   datasetJsonScientificMetadata: boolean;
   datasetPageSizeOptions?: number[];
   paginationPosition?: "top" | "bottom" | "both";
@@ -227,6 +226,7 @@ export interface AppConfigInterface {
   hideEmptyMetadataTable?: boolean;
   datasetStatusBanner?: DatasetStatusBannerConfig;
   ingestorComponent?: IngestorComponentConfig;
+  depositorComponent?: DepositorComponentConfig;
   defaultTab?: DefaultTab;
   statusBannerMessage?: string;
   statusBannerCode?: "INFO" | "WARN";
@@ -320,10 +320,11 @@ function applyDefaultDatasetViewModes(config: AppConfigInterface): void {
 export function isDatasetDepositionAvailable(
   config: AppConfigInterface,
 ): boolean {
+  const depositor = config.depositorComponent;
   return (
-    config.datasetDepositionEnabled === true &&
-    typeof config.datasetDepositionEndpoint === "string" &&
-    config.datasetDepositionEndpoint.trim().length > 0
+    depositor?.depositorEnabled === true &&
+    typeof depositor.depositorEndpoint === "string" &&
+    depositor.depositorEndpoint.trim().length > 0
   );
 }
 
@@ -514,11 +515,11 @@ export class AppConfigService {
     validateAllActionConfigsIn(config);
 
     if (
-      config.datasetDepositionEnabled === true &&
+      config.depositorComponent?.depositorEnabled === true &&
       !isDatasetDepositionAvailable(config)
     ) {
       console.error(
-        "Deposition tab is hidden: datasetDepositionEnabled is true, but datasetDepositionEndpoint must be a non-blank string.",
+        "Deposition tab is hidden: depositorComponent.depositorEnabled is true, but depositorComponent.depositorEndpoint must be a non-blank string.",
       );
     }
 

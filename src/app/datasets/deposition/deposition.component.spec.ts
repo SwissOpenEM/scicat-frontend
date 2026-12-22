@@ -24,7 +24,7 @@ import { provideRouter, Router, RouterOutlet } from "@angular/router";
 import { NoopAnimationsModule } from "@angular/platform-browser/animations";
 import { RouterTestingHarness } from "@angular/router/testing";
 import { MockStore, provideMockStore } from "@ngrx/store/testing";
-import { AppConfigService } from "app-config.service";
+import { AppConfigInterface, AppConfigService } from "app-config.service";
 import { DatasetDetailsDashboardRoutingModule } from "app-routing/lazy/dataset-details-dashboard-routing/dataset-details-dashboard.routing.module";
 import { ErrorPageModule } from "shared/modules/error-page/error-page.module";
 import { selectCurrentDataset } from "state-management/selectors/datasets.selectors";
@@ -50,10 +50,11 @@ class NotFoundComponent {}
 describe("DepositionComponent", () => {
   const depositionUrl = "/datasets/dataset-id/deposition";
   const dataset = { pid: "dataset-id", ownerGroup: "owners" };
-  let config: {
-    datasetDepositionEnabled?: boolean;
-    datasetDepositionEndpoint?: string;
+  const enabledDepositorConfig = {
+    depositorEnabled: true,
+    depositorEndpoint: "/depositions",
   };
+  let config: Pick<AppConfigInterface, "depositorComponent">;
   let store: MockStore;
 
   const chooser = MatButtonHarness.with({ text: "OneDep" });
@@ -127,7 +128,9 @@ describe("DepositionComponent", () => {
   });
 
   it("blocks direct navigation when the feature flag is unset", async () => {
-    config.datasetDepositionEndpoint = "/depositions";
+    config.depositorComponent = {
+      depositorEndpoint: "/depositions",
+    };
     const harness = await RouterTestingHarness.create(depositionUrl);
     expect(TestBed.inject(Router).url).toMatch(/^\/404\?/);
     expect(harness.routeNativeElement.textContent).toContain("Not found");
@@ -135,16 +138,17 @@ describe("DepositionComponent", () => {
 
   for (const endpoint of [undefined, "", "   "]) {
     it(`blocks direct navigation with endpoint ${JSON.stringify(endpoint)}`, async () => {
-      config.datasetDepositionEnabled = true;
-      config.datasetDepositionEndpoint = endpoint;
+      config.depositorComponent = {
+        depositorEnabled: true,
+        depositorEndpoint: endpoint,
+      };
       const harness = await RouterTestingHarness.create(depositionUrl);
       expect(harness.routeNativeElement.textContent).toContain("Not found");
     });
   }
 
   it("opens the EMPIAR workflow in a popup with only the download step", async () => {
-    config.datasetDepositionEnabled = true;
-    config.datasetDepositionEndpoint = "/depositions";
+    config.depositorComponent = enabledDepositorConfig;
     const harness = await RouterTestingHarness.create(depositionUrl);
     const loader = TestbedHarnessEnvironment.documentRootLoader(
       harness.fixture,
@@ -183,8 +187,7 @@ describe("DepositionComponent", () => {
   });
 
   it("opens the OneDep steps in a popup with local drafts and disabled external actions", async () => {
-    config.datasetDepositionEnabled = true;
-    config.datasetDepositionEndpoint = "/depositions";
+    config.depositorComponent = enabledDepositorConfig;
     const harness = await RouterTestingHarness.create(depositionUrl);
     const loader = TestbedHarnessEnvironment.documentRootLoader(
       harness.fixture,
@@ -251,8 +254,7 @@ describe("DepositionComponent", () => {
   });
 
   it("shows only the current route's dataset to an owner-group member", async () => {
-    config.datasetDepositionEnabled = true;
-    config.datasetDepositionEndpoint = "/depositions";
+    config.depositorComponent = enabledDepositorConfig;
     const harness = await RouterTestingHarness.create(depositionUrl);
     const loader = TestbedHarnessEnvironment.documentRootLoader(
       harness.fixture,
@@ -283,8 +285,7 @@ describe("DepositionComponent", () => {
   });
 
   it("denies non-members and signed-out users but allows signed-in admins", async () => {
-    config.datasetDepositionEnabled = true;
-    config.datasetDepositionEndpoint = "/depositions";
+    config.depositorComponent = enabledDepositorConfig;
     store.overrideSelector(selectUserAccessGroups, []);
     const harness = await RouterTestingHarness.create(depositionUrl);
     const loader = TestbedHarnessEnvironment.documentRootLoader(
