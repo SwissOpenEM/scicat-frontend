@@ -1,6 +1,8 @@
 import { HarnessLoader } from "@angular/cdk/testing";
 import { TestbedHarnessEnvironment } from "@angular/cdk/testing/testbed";
 import { CommonModule } from "@angular/common";
+import { HttpResponse, provideHttpClient } from "@angular/common/http";
+import { provideHttpClientTesting } from "@angular/common/http/testing";
 import { Component } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { ReactiveFormsModule } from "@angular/forms";
@@ -15,6 +17,8 @@ import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatIconModule } from "@angular/material/icon";
 import { MatInputModule } from "@angular/material/input";
 import { MatInputHarness } from "@angular/material/input/testing";
+import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
+import { MatProgressSpinnerHarness } from "@angular/material/progress-spinner/testing";
 import { MatStepperModule } from "@angular/material/stepper";
 import {
   MatStepperHarness,
@@ -27,6 +31,8 @@ import { MockStore, provideMockStore } from "@ngrx/store/testing";
 import { AppConfigInterface, AppConfigService } from "app-config.service";
 import { DatasetDetailsDashboardRoutingModule } from "app-routing/lazy/dataset-details-dashboard-routing/dataset-details-dashboard.routing.module";
 import { ErrorPageModule } from "shared/modules/error-page/error-page.module";
+import { Depositor } from "shared/sdk/apis/depositor.service";
+import { Subject } from "rxjs";
 import { selectCurrentDataset } from "state-management/selectors/datasets.selectors";
 import {
   selectIsAdmin,
@@ -100,11 +106,14 @@ describe("DepositionComponent", () => {
         MatIconModule,
         MatInputModule,
         MatDialogModule,
+        MatProgressSpinnerModule,
         NoopAnimationsModule,
         MatStepperModule,
         ErrorPageModule,
       ],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         provideRouter([
           {
             path: "datasets/:id",
@@ -147,7 +156,7 @@ describe("DepositionComponent", () => {
     });
   }
 
-  it("opens the EMPIAR workflow in a popup with only the download step", async () => {
+  it("opens the EMPIAR workflow in a popup with download and progress steps", async () => {
     config.depositorComponent = enabledDepositorConfig;
     const harness = await RouterTestingHarness.create(depositionUrl);
     const loader = TestbedHarnessEnvironment.documentRootLoader(
@@ -156,14 +165,17 @@ describe("DepositionComponent", () => {
     expect(await loader.hasHarness(MatDialogHarness)).toBeFalse();
 
     const dialog = await startWorkflow(loader, "EMPIAR");
-    expect(await stepLabels(dialog)).toEqual(["Download metadata file"]);
+    expect(await stepLabels(dialog)).toEqual([
+      "Download metadata file",
+      "Downloading",
+    ]);
     expect(
       await (await dialog.getHarness(MatStepperHarness)).getOrientation(),
     ).toBe(StepperOrientation.HORIZONTAL);
     const download = await dialog.getHarness(
       MatButtonHarness.with({ text: "Download metadata file" }),
     );
-    expect(await download.isDisabled()).toBeFalse();
+    expect(await download.isDisabled()).toBeTrue();
     expect(await dialog.getText()).toContain(
       "No metadata available to download",
     );
@@ -177,11 +189,32 @@ describe("DepositionComponent", () => {
     expect(await dialog.getText()).toContain(
       "Metadata is available for download",
     );
-    const log = spyOn(console, "log");
+    expect(await download.isDisabled()).toBeFalse();
+    const download$ = new Subject<HttpResponse<Blob>>();
+    const depositor = TestBed.inject(Depositor);
+    spyOn(depositor, "downloadMetadata").and.returnValue(download$);
     await download.click();
-    expect(log).toHaveBeenCalledWith(metadata);
+    expect(depositor.downloadMetadata).toHaveBeenCalledWith(metadata);
 
-    await clickAction(dialog, "Cancel");
+    const closeIcon = MatButtonHarness.with({
+      selector: '[aria-label="Close"]',
+    });
+    expect(await selectedStep(dialog)).toBe("Downloading");
+    expect(await dialog.hasHarness(MatProgressSpinnerHarness)).toBeTrue();
+    expect(await dialog.getAllHarnesses(MatButtonHarness)).toEqual([]);
+    expect(await dialog.hasHarness(closeIcon)).toBeFalse();
+
+    download$.complete();
+    expect(await dialog.hasHarness(MatProgressSpinnerHarness)).toBeFalse();
+    expect(await dialog.getText()).toContain("Metadata file downloaded");
+    expect(
+      await dialog.hasHarness(MatButtonHarness.with({ text: "Cancel" })),
+    ).toBeFalse();
+    expect(
+      await dialog.hasHarness(MatButtonHarness.with({ text: "Back" })),
+    ).toBeFalse();
+
+    await clickAction(dialog, "Close");
     expect(await loader.hasHarness(MatDialogHarness)).toBeFalse();
     expect(await loader.hasHarness(chooser)).toBeTrue();
   });

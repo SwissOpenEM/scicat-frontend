@@ -1,27 +1,61 @@
-<app-deposition-dialog-header title="EMPIAR workflow" [steps]="steps" />
+<app-deposition-dialog-header
+  title="EMPIAR workflow"
+  [steps]="steps"
+  [activeStep]="activeStep"
+  [closable]="!downloading"
+/>
 
 <mat-dialog-content class="mat-typography">
   <mat-card>
     <mat-card-content class="deposition-vertical-layout">
-      <p>
-        @if (hasMetadata$ | async) {
-          Metadata is available for download
-        } @else {
-          No metadata available to download
+      @switch (activeStep) {
+        @case (0) {
+          <p>
+            @if (hasMetadata$ | async) {
+              Metadata is available for download
+            } @else {
+              No metadata available to download
+            }
+          </p>
         }
-      </p>
+        @case (1) {
+          @if (downloading) {
+            <div class="deposition-loading">
+              <mat-progress-spinner
+                diameter="20"
+                mode="indeterminate"
+              ></mat-progress-spinner>
+              <span>Downloading metadata file...</span>
+            </div>
+          } @else {
+            <p>Metadata file downloaded</p>
+          }
+        }
+      }
     </mat-card-content>
   </mat-card>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
-  <button mat-button mat-dialog-close>Cancel</button>
-  <button
-    mat-button
-    color="primary"
-    type="button"
-    (click)="downloadMetadata()"
-    [disabled]="!(hasMetadata$ | async)"
-  >
-    Download metadata file
-  </button>
+  @if (activeStep === 0) {
+    <button mat-button mat-dialog-close>Cancel</button>
+    <button
+      mat-button
+      color="primary"
+      type="button"
+      (click)="downloadMetadata()"
+      [disabled]="!(hasMetadata$ | async)"
+    >
+      Download metadata file
+    </button>
+  } @else {
+    <button 
+      mat-button 
+      color="primary" 
+      mat-dialog-close 
+      cdkFocusInitial
+      [disabled]="downloading"
+    >
+      Close
+    </button>
+  }
 </mat-dialog-actions>

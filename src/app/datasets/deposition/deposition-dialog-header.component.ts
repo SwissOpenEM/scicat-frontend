@@ -10,4 +10,5 @@ export class DepositionDialogHeaderComponent {
   @Input({ required: true }) title: string;
   @Input({ required: true }) steps: readonly string[];
   @Input() activeStep = 0;
+  @Input() closable = true;
 }

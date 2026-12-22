@@ -1,14 +1,16 @@
 <div class="deposition-dialog-header">
   <div class="deposition-title-row">
     <h2 mat-dialog-title>{{ title }}</h2>
-    <button
-      mat-icon-button
-      mat-dialog-close
-      aria-label="Close"
-      class="deposition-close-button"
-    >
-      <mat-icon>close</mat-icon>
-    </button>
+    @if (closable) {
+      <button
+        mat-icon-button
+        mat-dialog-close
+        aria-label="Close"
+        class="deposition-close-button"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    }
   </div>
 
   <div class="deposition-stepper-header">
