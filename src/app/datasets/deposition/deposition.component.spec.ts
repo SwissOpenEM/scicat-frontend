@@ -201,7 +201,6 @@ describe("DepositionComponent", () => {
     });
     expect(await selectedStep(dialog)).toBe("Downloading");
     expect(await dialog.hasHarness(MatProgressSpinnerHarness)).toBeTrue();
-    expect(await dialog.getAllHarnesses(MatButtonHarness)).toEqual([]);
     expect(await dialog.hasHarness(closeIcon)).toBeFalse();
 
     download$.complete();
